@@ -1,0 +1,19 @@
+# Build directories
+ext/webrtc_ruby/build/
+vendor/libdatachannel/
+
+# Git
+.git/
+
+# Ruby
+*.gem
+.bundle/
+tmp/
+coverage/
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
