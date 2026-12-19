@@ -1,4 +1,26 @@
+<div align="center">
+
 # WebRTC Ruby
+
+<p align="center">
+  <a href="https://rubygems.org/gems/webrtc-ruby"><img src="https://img.shields.io/gem/v/webrtc-ruby?style=flat-square&amp;label=gem&amp;color=319e8c&amp;logo=rubygems&amp;logoColor=white" alt="RubyGems version"></a>
+  <a href="https://rubygems.org/gems/webrtc-ruby"><img src="https://img.shields.io/gem/dt/webrtc-ruby?style=flat-square&amp;label=downloads&amp;color=4d69af" alt="Total RubyGems downloads"></a>
+  <a href="webrtc-ruby.gemspec"><img src="https://img.shields.io/badge/Ruby-3.1%2B-cc342d?style=flat-square&amp;logo=ruby&amp;logoColor=white" alt="Ruby &gt;= 3.1.0"></a>
+  <a href="https://github.com/ydah/webrtc-ruby/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/ydah/webrtc-ruby/ci.yml?style=flat-square&amp;branch=main&amp;label=CI" alt="CI status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-356aa0?style=flat-square" alt="Apache-2.0 license"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/ydah/webrtc-ruby/actions/workflows/codeql.yml"><img src="https://img.shields.io/github/actions/workflow/status/ydah/webrtc-ruby/codeql.yml?style=flat-square&amp;branch=main&amp;label=CodeQL" alt="CodeQL status"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/changelog-history-626b80?style=flat-square" alt="Changelog"></a>
+  <a href="https://github.com/ydah/webrtc-ruby/issues"><img src="https://img.shields.io/github/issues/ydah/webrtc-ruby?style=flat-square&amp;label=issues" alt="Open issues"></a>
+</p>
+
+<p align="center">
+  <a href="#requirements">Requirements</a> · <a href="#installation">Installation</a> · <a href="#quick-start">Quick Start</a> · <a href="#development">Development</a> · <a href="#contributing">Contributing</a>
+</p>
+
+</div>
 
 WebRTC bindings for Ruby, providing real-time audio, video, and data channel capabilities.
 
