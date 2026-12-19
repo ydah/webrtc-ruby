@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connect peers with WebRTC | webrtc-ruby</title>
+  <meta name="description" content="WebRTC bindings for Ruby, providing real-time audio, video, and data channel capabilities.">
+  <link rel="icon" href="./gem.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header>
+  <nav aria-label="Project">
+    <a class="brand" href="./"><img src="./gem.svg" width="36" height="36" alt="">webrtc-ruby</a>
+    <a href="./reference/">Reference Guide</a><a href="https://github.com/ydah/webrtc-ruby">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main>
+  <div class="intro">
+    <h1>Connect peers with WebRTC</h1>
+    <p>WebRTC bindings for Ruby, providing real-time audio, video, and data channel capabilities.</p>
+    <div class="actions">
+      <a class="primary" href="#start">Get started <span aria-hidden="true">→</span></a>
+      <a href="./reference/">Reference Guide</a>
+    </div>
+  </div>
+  <div class="start" id="start">
+    <section>
+      <h2>Quick start</h2>
+      <p>Install from RubyGems with Ruby ≥ 3.1.0.</p>
+      <pre><code>gem install webrtc-ruby</code></pre>
+      <a href="https://github.com/ydah/webrtc-ruby#requirements">Requirements on GitHub</a>
+      <a href="https://rubygems.org/gems/webrtc-ruby">Releases on RubyGems</a>
+    </section>
+    <section class="example">
+      <h2>Example <small>Ruby</small></h2>
+      <pre tabindex="0"><code>factory = WebRTC.create_modular_peer_connection_factory
+pc = factory.create_peer_connection(
+  ice_servers: [{ urls: 'stun:stun.l.google.com:19302' }]
+)</code></pre>
+      <a href="https://github.com/ydah/webrtc-ruby#factory-example">View example on main <span aria-hidden="true">↗</span></a>
+    </section>
+  </div>
+</main>
+<footer>
+  <a href="https://rubygems.org/gems/webrtc-ruby">RubyGems</a>
+  <a href="https://github.com/ydah/webrtc-ruby#readme">README</a>
+  <a href="https://github.com/ydah/webrtc-ruby/issues">Issues</a>
+</footer>
+</body>
+</html>

@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reference Guide | webrtc-ruby</title>
+  <meta name="description" content="WebRTC bindings for Ruby, providing real-time audio, video, and data channel capabilities.">
+  <link rel="icon" href="../gem.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <nav aria-label="Project">
+    <a class="brand" href="../"><img src="../gem.svg" width="36" height="36" alt="">webrtc-ruby</a>
+    <a href="https://github.com/ydah/webrtc-ruby">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main class="manual">
+  <aside><details open><summary>On this page</summary>
+<a href="#status">Status</a>
+<a href="#requirements">Requirements</a>
+<a href="#building-native-extension">Building Native Extension</a>
+<a href="#quick-start">Quick Start</a>
+<a href="#factory-example">Factory Example</a>
+<a href="#observer-example">Observer Example</a>
+<a href="#stats-example">Stats Example</a>
+<a href="#api-coverage-shiguredowebrtc-rs-parity">API Coverage (shiguredo/webrtc-rs parity)</a>
+</details></aside>
+  <article>
+    <h1>Reference Guide</h1>
+    <p>Examples and options from the <a href="https://github.com/ydah/webrtc-ruby#readme">webrtc-ruby README on main</a>. Check the <a href="https://rubygems.org/gems/webrtc-ruby">published version</a> for release availability.</p>
+<h2 id="status">Status</h2>
+<p>This project provides a practical, <code>webrtc-rs</code>-compatible API surface in Ruby, with a mix of:</p>
+<ul>
+<li>native-backed features through <code>libdatachannel</code> C API</li>
+<li>Ruby compatibility/typing layers for API parity</li>
+</ul>
+<h3>Native-backed (current)</h3>
+<ul>
+<li><code>WebRTC.init</code> / <code>WebRTC.cleanup</code></li>
+<li><code>RTCPeerConnection</code>
+<ul>
+<li>offer/answer</li>
+<li>local/remote description</li>
+<li>ICE candidate add</li>
+<li>connection/ICE/signaling/gathering states + callbacks</li>
+<li>data channel callbacks</li>
+<li>track callbacks</li>
+<li>add/remove track path (via native track ID)</li>
+</ul>
+</li>
+<li><code>RTCDataChannel</code>
+<ul>
+<li>create/close/send</li>
+<li>open/message/close callbacks</li>
+<li>buffered amount</li>
+</ul>
+</li>
+<li><code>RTCSessionDescription</code></li>
+<li><code>RTCIceCandidate</code></li>
+</ul>
+<h3>Compatibility and typed layer (current)</h3>
+<ul>
+<li>Factory API
+<ul>
+<li><code>CurrentTaskQueueFactory</code></li>
+<li><code>PeerConnectionFactory</code></li>
+<li><code>WebRTC.create_modular_peer_connection_factory</code></li>
+</ul>
+</li>
+<li>Observer API
+<ul>
+<li><code>CreateSessionDescriptionObserver</code></li>
+<li><code>SetLocalDescriptionObserver</code></li>
+<li><code>SetRemoteDescriptionObserver</code></li>
+<li><code>AddIceCandidateObserver</code></li>
+<li><code>DataChannelObserver</code></li>
+<li><code>RTCStatsCollectorCallback</code></li>
+</ul>
+</li>
+<li>Typed parity classes
+<ul>
+<li><code>CreateOfferOptions</code>, <code>CreateAnswerOptions</code></li>
+<li><code>DataChannelInit</code>, <code>DataChannelMessage</code></li>
+<li>RTP parameter/capability classes</li>
+<li><code>RTCError</code> and enum modules</li>
+<li>media interface classes</li>
+<li><code>VideoFrame</code>, <code>I420Buffer</code></li>
+</ul>
+</li>
+</ul>
+<h3>Stats note</h3>
+<ul>
+<li><code>RTCStatsCollectorCallback</code> and <code>RTCStatsResponse</code> are wired.</li>
+<li>DataChannel message/byte counters are measured from actual send/receive events.</li>
+<li>Low-level RTP/ICE transport metrics remain limited by <code>libdatachannel</code> C API exposure.</li>
+</ul>
+<h2 id="requirements">Requirements</h2>
+<ul>
+<li>Ruby 3.1+</li>
+<li>CMake</li>
+<li>OpenSSL development libraries</li>
+</ul>
+<h2 id="building-native-extension">Building Native Extension</h2>
+<p>The gem requires a native extension (<code>ext/webrtc_ruby</code>) and <code>libdatachannel</code>.</p>
+<h3>macOS</h3>
+<pre><code class="language-bash">brew install cmake openssl
+
+# Clone and build libdatachannel
+git clone --depth 1 --recurse-submodules https://github.com/paullouisageneau/libdatachannel.git vendor/libdatachannel
+cd vendor/libdatachannel
+mkdir build &amp;&amp; cd build
+cmake -DUSE_GNUTLS=0 -DUSE_NICE=0 -DNO_WEBSOCKET=1 -DNO_EXAMPLES=1 -DNO_TESTS=1 ..
+make -j$(sysctl -n hw.ncpu)
+cd ../../..
+
+# Build extension
+cd ext/webrtc_ruby
+mkdir -p build &amp;&amp; cd build
+cmake ..
+make
+</code></pre>
+<h3>Linux (Ubuntu/Debian)</h3>
+<pre><code class="language-bash">sudo apt install build-essential cmake git libssl-dev pkg-config
+
+# Clone and build libdatachannel
+git clone --depth 1 --recurse-submodules https://github.com/paullouisageneau/libdatachannel.git vendor/libdatachannel
+cd vendor/libdatachannel
+mkdir build &amp;&amp; cd build
+cmake -DUSE_GNUTLS=0 -DUSE_NICE=0 -DNO_WEBSOCKET=1 -DNO_EXAMPLES=1 -DNO_TESTS=1 ..
+make -j$(nproc)
+cd ../../..
+
+# Build extension
+cd ext/webrtc_ruby
+mkdir -p build &amp;&amp; cd build
+cmake ..
+make
+</code></pre>
+<h2 id="quick-start">Quick Start</h2>
+<pre><code class="language-ruby">require 'webrtc'
+
+WebRTC.init
+
+pc1 = WebRTC::RTCPeerConnection.new
+pc2 = WebRTC::RTCPeerConnection.new
+
+pc1_candidates = []
+pc2_candidates = []
+
+pc1.on_ice_candidate { |c| pc1_candidates &lt;&lt; c if c }
+pc2.on_ice_candidate { |c| pc2_candidates &lt;&lt; c if c }
+
+pc2.on_data_channel do |dc|
+  dc.on_message { |msg| puts &quot;pc2 recv: #{msg.data}&quot; }
+end
+
+dc1 = pc1.create_data_channel('chat')
+dc1.on_open { puts 'pc1 data channel open' }
+dc1.on_message { |msg| puts &quot;pc1 recv: #{msg.data}&quot; }
+
+offer = pc1.create_offer.await
+pc1.set_local_description(offer).await
+pc2.set_remote_description(offer).await
+
+answer = pc2.create_answer.await
+pc2.set_local_description(answer).await
+pc1.set_remote_description(answer).await
+
+pc1_candidates.each { |c| pc2.add_ice_candidate(c).await rescue nil }
+pc2_candidates.each { |c| pc1.add_ice_candidate(c).await rescue nil }
+
+pc1.close
+pc2.close
+WebRTC.cleanup
+</code></pre>
+<h2 id="factory-example">Factory Example</h2>
+<pre><code class="language-ruby">factory = WebRTC.create_modular_peer_connection_factory
+pc = factory.create_peer_connection(
+  ice_servers: [{ urls: 'stun:stun.l.google.com:19302' }]
+)
+</code></pre>
+<h2 id="observer-example">Observer Example</h2>
+<pre><code class="language-ruby">observer = WebRTC::CreateSessionDescriptionObserver.new(
+  on_success: -&gt;(desc) { puts &quot;created: #{desc.type}&quot; },
+  on_failure: -&gt;(err) { warn err.message }
+)
+
+pc.create_offer(observer: observer).await
+</code></pre>
+<h2 id="stats-example">Stats Example</h2>
+<pre><code class="language-ruby">report = pc.get_stats.await
+
+report.each do |_id, stat|
+  case stat
+  when WebRTC::RTCDataChannelStats
+    puts &quot;dc bytes sent=#{stat.bytes_sent} recv=#{stat.bytes_received}&quot;
+  when WebRTC::RTCTransportStats
+    puts &quot;transport bytes sent=#{stat.bytes_sent} recv=#{stat.bytes_received}&quot;
+  end
+end
+</code></pre>
+<h2 id="api-coverage-shiguredowebrtc-rs-parity">API Coverage (shiguredo/webrtc-rs parity)</h2>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Status</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PeerConnection core</td>
+<td>Implemented</td>
+<td>state callbacks, data channel callbacks, track callbacks</td>
+</tr>
+<tr>
+<td>Factory API</td>
+<td>Implemented</td>
+<td><code>CurrentTaskQueueFactory</code>, <code>PeerConnectionFactory</code>, <code>create_modular_peer_connection_factory</code></td>
+</tr>
+<tr>
+<td>SDP Observer API</td>
+<td>Implemented</td>
+<td>create/set description observers and option classes</td>
+</tr>
+<tr>
+<td>ICE Candidate Observer API</td>
+<td>Implemented</td>
+<td><code>RTCIceCandidateInit</code>, <code>AddIceCandidateObserver</code></td>
+</tr>
+<tr>
+<td>DataChannel typed API</td>
+<td>Implemented</td>
+<td><code>DataChannelInit</code>, <code>DataChannelObserver</code>, <code>DataChannelMessage</code>, state constants</td>
+</tr>
+<tr>
+<td>RTP Sender/Receiver/Transceiver</td>
+<td>Implemented</td>
+<td>native add/remove track path + typed parameter classes</td>
+</tr>
+<tr>
+<td>Media interfaces</td>
+<td>Implemented</td>
+<td>audio/video track/source/sink interfaces</td>
+</tr>
+<tr>
+<td>Video frame API</td>
+<td>Implemented</td>
+<td><code>VideoFrame</code>, <code>I420Buffer</code></td>
+</tr>
+<tr>
+<td>Error and helper types</td>
+<td>Implemented</td>
+<td><code>RTCError</code>, <code>RTCCertificate</code>, <code>RTCEncodedImage</code>, enum modules</td>
+</tr>
+<tr>
+<td>Stats callback API</td>
+<td>Partial</td>
+<td>DataChannel bytes/messages are measured; low-level RTP/ICE metrics are constrained by <code>libdatachannel</code> C API</td>
+</tr>
+</tbody>
+</table>
+  </article>
+</main>
+<footer>
+  <a href="https://rubygems.org/gems/webrtc-ruby">RubyGems</a>
+  <a href="https://github.com/ydah/webrtc-ruby#readme">README</a>
+  <a href="https://github.com/ydah/webrtc-ruby/issues">Issues</a>
+</footer>
+</body>
+</html>
